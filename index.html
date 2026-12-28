@@ -147,6 +147,12 @@ nav span{display:block;margin-bottom:3px}
 }
 @media(hover:none){.month-cell .day-preview{display:none!important}}
 
+.mobile-workout-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mobile-workout-header h2{margin:0;min-width:0;overflow-wrap:anywhere;font-size:1.35rem}
+#mobileWorkoutDate{margin:8px 0 14px}
+#mobileWorkoutBlocks section{padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+#mobileWorkoutBlocks h3{margin:0 0 6px;font-size:1rem}
+#mobileWorkoutBlocks p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.45}
 </style>
 <body>
 <div class="app">
@@ -191,6 +197,14 @@ nav span{display:block;margin-bottom:3px}
 <button id="logout" type="button" hidden>Kijelentkezés</button>
 <p id="accountStatus" class="status" role="status"></p>
 <button id="closeAccount" type="button" style="margin-top:12px">Bezárás</button>
+</dialog>
+<dialog id="mobileWorkout" aria-labelledby="mobileWorkoutTitle">
+<div class="mobile-workout-header">
+  <h2 id="mobileWorkoutTitle"></h2>
+  <button id="closeMobileWorkout" type="button" autofocus>Bezárás</button>
+</div>
+<p id="mobileWorkoutDate" class="status"></p>
+<div id="mobileWorkoutBlocks"></div>
 </dialog>
 <dialog id="editor" aria-labelledby="editorTitle">
 <form id="planForm">
@@ -287,9 +301,10 @@ function add(parent, tag, content) {
   return child;
 }
 
+const mobileMode = window.matchMedia("(max-width: 750px), (hover: none) and (pointer: coarse)");
 function render() {
   const enabled = canView();
-  $("open").hidden = !canView();
+  $("open").hidden = !canView() || mobileMode.matches;
   $("account").textContent = session ? "Fiókom" : "Fiók";
   $("gate").hidden = enabled;
   $("gateText").textContent = "Az edzések megnyitásához lépj be az e-mail-címeddel.";
@@ -413,7 +428,8 @@ function renderCalendar() {
       $("day").value = key;
       render();
       grid.querySelector('.calendar-day[aria-pressed="true"]')?.focus();
-      openWorkoutEditor();
+      if (mobileMode.matches) openMobileWorkout(key);
+      else openWorkoutEditor();
     };
   }
 }
@@ -539,7 +555,7 @@ function loadPlan() {
   $("status").textContent = data.drafts[key] ? "Mentett piszkozat." : "";
 }
 function save(publish) {
-  if (!canView()) return;
+  if (!canView() || mobileMode.matches) return;
   const program = $("editProgram").value;
   const date = $("editDate").value;
   if (!$("editDate").reportValidity()) return;
@@ -734,8 +750,31 @@ $("sendPlan").onclick = async () => {
   finally { button.disabled = false; }
 };
 
+function openMobileWorkout(day) {
+  const workout = calendarWorkout(current,day);
+  $("mobileWorkoutTitle").textContent = workout?.title || "Nincs edzés erre a napra";
+  $("mobileWorkoutDate").textContent = fullDay.format(new Date(day + "T00:00:00Z"));
+  const content = $("mobileWorkoutBlocks");
+  content.replaceChildren();
+  if (workout) {
+    for (const [id,label] of Object.entries(blocks)) {
+      if (!workout[id]) continue;
+      const section = add(content,"section");
+      add(section,"h3",label);
+      add(section,"p",workout[id]);
+    }
+  }
+  $("mobileWorkout").showModal();
+}
+$("closeMobileWorkout").onclick = () => $("mobileWorkout").close();
+mobileMode.addEventListener("change", () => {
+  if (mobileMode.matches && $("editor").open) $("editor").close();
+  if (!mobileMode.matches && $("mobileWorkout").open) $("mobileWorkout").close();
+  render();
+});
+
 function openWorkoutEditor() {
-  if (!canView()) return;
+  if (!canView() || mobileMode.matches) return;
   $("editProgram").value = current;
   $("editDate").value = $("day").value || today;
   loadPlan();

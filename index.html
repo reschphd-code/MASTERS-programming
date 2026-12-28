@@ -2,6 +2,7 @@
 <html lang="hu">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta id="appMode" name="masters-mode" content="viewer">
 <title>MASTERS PROGRAMMING</title>
 <style>
 :root{color-scheme:dark;--bg:#111113;--panel:#1b1b1e;--line:#343437;--text:#f7f5f2;--muted:#b3afb0;--accent:#ff7c37;font-family:system-ui,sans-serif}
@@ -175,7 +176,7 @@ nav span{display:block;margin-bottom:3px}
 <details id="inboxPanel"><summary>Beérkezett edzéstervek <span id="inboxCount"></span></summary><div id="inbox"></div></details>
 <button id="receivePlan" type="button">Kapott edzésterv megnyitása</button>
 <input id="sharedFile" type="file" accept=".json,application/json" hidden>
-<button id="importPlans" type="button">Meglévő edzések importálása</button>
+<button id="importPlans" type="button" hidden>Meglévő edzések importálása</button>
 <input id="plansFile" type="file" accept=".json,application/json" hidden>
 <p id="shareStatus" class="status" role="status"></p>
 </div>
@@ -279,6 +280,7 @@ function saveAccountState() {
 }
 
 const connected = false;
+let githubWorkouts = {};
 const canView = () => Boolean(session?.account);
 let pendingEmail = "";
 let inbox = [];
@@ -301,10 +303,13 @@ function add(parent, tag, content) {
   return child;
 }
 
+const editorEnabled = document.getElementById("appMode")?.content === "editor";
 const mobileMode = window.matchMedia("(max-width: 750px), (hover: none) and (pointer: coarse)");
+const canEdit = () => editorEnabled && !mobileMode.matches && canView();
 function render() {
   const enabled = canView();
-  $("open").hidden = !canView() || mobileMode.matches;
+  $("open").hidden = !canEdit();
+  $("receivePlan").hidden = !canEdit();
   $("account").textContent = session ? "Fiókom" : "Fiók";
   $("gate").hidden = enabled;
   $("gateText").textContent = "Az edzések megnyitásához lépj be az e-mail-címeddel.";
@@ -314,7 +319,7 @@ function render() {
   const shared = enabled && (session.account ? session.account.shared : data.shared)?.[key];
   const delivery = enabled && selectedDelivery?.workout;
   const received = delivery && planKey(delivery.program, delivery.date) === key ? delivery : null;
-  const workout = enabled && (received || shared || data.published[key] || inbox.find(item => planKey(item.workout.program,item.workout.date) === key)?.workout);
+  const workout = enabled && (received || githubWorkouts[key] || shared || data.published[key] || inbox.find(item => planKey(item.workout.program,item.workout.date) === key)?.workout);
   $("sharing").hidden = !enabled;
   $("programName").textContent = programs[current].name;
   $("subtitle").hidden = !workout;
@@ -376,7 +381,7 @@ function shiftMonth(date, count) {
 
 function calendarWorkout(program, date) {
   const key = planKey(program,date);
-  return session?.account?.shared?.[key] || data.published[key] ||
+  return githubWorkouts[key] || session?.account?.shared?.[key] || data.published[key] ||
     inbox.find(item => planKey(item.workout.program,item.workout.date) === key)?.workout;
 }
 
@@ -428,7 +433,7 @@ function renderCalendar() {
       $("day").value = key;
       render();
       grid.querySelector('.calendar-day[aria-pressed="true"]')?.focus();
-      if (mobileMode.matches) openMobileWorkout(key);
+      if (!canEdit()) openMobileWorkout(key);
       else openWorkoutEditor();
     };
   }
@@ -555,7 +560,7 @@ function loadPlan() {
   $("status").textContent = data.drafts[key] ? "Mentett piszkozat." : "";
 }
 function save(publish) {
-  if (!canView() || mobileMode.matches) return;
+  if (!canEdit()) return;
   const program = $("editProgram").value;
   const date = $("editDate").value;
   if (!$("editDate").reportValidity()) return;
@@ -619,7 +624,7 @@ function renderRatingHistory() {
   for (const [key, rating] of entries) {
     const [program, date] = key.split("/");
     if (!programs[program] || !effortLevels[rating - 1]) continue;
-    const workout = data.published[key];
+    const workout = githubWorkouts[key] || data.published[key];
     const label = [date, programs[program].name, workout?.title, rating + "/5 " + effortLevels[rating - 1][0]].filter(Boolean).join(" · ");
     const button = add(list, "button", label);
     button.type = "button";
@@ -726,7 +731,7 @@ async function refreshInbox() {
 }
 
 $("sendPlan").onclick = async () => {
-  if (!canView()) return;
+  if (!canEdit()) return;
   if (!connected) {
     $("status").textContent = "A közvetlen küldés a közös kiszolgálóval működik.";
     return;
@@ -769,12 +774,12 @@ function openMobileWorkout(day) {
 $("closeMobileWorkout").onclick = () => $("mobileWorkout").close();
 mobileMode.addEventListener("change", () => {
   if (mobileMode.matches && $("editor").open) $("editor").close();
-  if (!mobileMode.matches && $("mobileWorkout").open) $("mobileWorkout").close();
+  if (canEdit() && $("mobileWorkout").open) $("mobileWorkout").close();
   render();
 });
 
 function openWorkoutEditor() {
-  if (!canView() || mobileMode.matches) return;
+  if (!canEdit()) return;
   $("editProgram").value = current;
   $("editDate").value = $("day").value || today;
   loadPlan();
@@ -835,12 +840,12 @@ function downloadPlanFile(content, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 $("export").onclick = () => {
-  if (!canView()) return;
+  if (!canEdit()) return;
   downloadPlanFile(Object.values(data.published), "edzestervek.json");
   $("status").textContent = "Az export a közzétett edzéseket tartalmazza.";
 };
 $("sharePlan").onclick = () => {
-  if (!canView()) return;
+  if (!canEdit()) return;
   const program = $("editProgram").value;
   const date = $("editDate").value;
   const workout = data.published[planKey(program, date)];
@@ -874,13 +879,13 @@ function readSharedWorkout(payload) {
   return workout;
 }
 
-$("importPlans").onclick = () => { if (canView()) $("plansFile").click(); };
+$("importPlans").onclick = () => { if (canEdit()) $("plansFile").click(); };
 $("plansFile").onchange = async () => {
   const input = $("plansFile");
   const file = input.files[0];
   const recipient = session;
   input.value = "";
-  if (!file || !canView()) return;
+  if (!file || !canEdit()) return;
   $("shareStatus").textContent = "";
   try {
     if (file.size > 8 * 1024 * 1024) throw new Error("size");
@@ -914,12 +919,12 @@ $("plansFile").onchange = async () => {
 };
 
 
-$("receivePlan").onclick = () => { if (canView()) $("sharedFile").click(); };
+$("receivePlan").onclick = () => { if (canEdit()) $("sharedFile").click(); };
 $("sharedFile").onchange = async () => {
   const file = $("sharedFile").files[0];
   const recipient = session;
   $("sharedFile").value = "";
-  if (!canView() || !file) return;
+  if (!canEdit() || !file) return;
   $("shareStatus").textContent = "";
   try {
     if (file.size > 2 * 1024 * 1024) throw new Error("File too large");
@@ -943,8 +948,35 @@ $("sharedFile").onchange = async () => {
     if (session === recipient) $("shareStatus").textContent = "A fájlt nem sikerült beolvasni. Válassz egy MASTERS megosztási fájlt.";
   }
 };
+let githubFetchPending = false;
+async function refreshGitHubCalendar() {
+  if (githubFetchPending) return;
+  githubFetchPending = true;
+  try {
+    const url = "https://raw.githubusercontent.com/reschphd-code/MASTERS-programming/main/edzestervek.json";
+    const response = await fetch(url + "?refresh=" + Math.floor(Date.now()/30000), {cache:"no-store"});
+    if (!response.ok) return;
+    const entries = await response.json();
+    if (!Array.isArray(entries)) return;
+    const workouts = {};
+    for (const entry of entries) {
+      const workout = readSharedWorkout({format:"masters-workout-v1",workout:entry});
+      if (!workout) return;
+      workouts[planKey(workout.program,workout.date)] = workout;
+    }
+    if (JSON.stringify(workouts) === JSON.stringify(githubWorkouts)) return;
+    githubWorkouts = workouts;
+    render();
+  } catch { /* Keep the last available calendar until the next refresh. */ }
+  finally { githubFetchPending = false; }
+}
 renderInbox();
 render();
+if (location.protocol === "https:") {
+  refreshGitHubCalendar();
+  setInterval(refreshGitHubCalendar,30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshGitHubCalendar(); });
+}
 if (connected) {
   api("/api/me").then(({email}) => {
     if (email && !session) rememberLogin(email);

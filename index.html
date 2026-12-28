@@ -169,6 +169,8 @@ nav span{display:block;margin-bottom:3px}
 <details id="inboxPanel"><summary>Beérkezett edzéstervek <span id="inboxCount"></span></summary><div id="inbox"></div></details>
 <button id="receivePlan" type="button">Kapott edzésterv megnyitása</button>
 <input id="sharedFile" type="file" accept=".json,application/json" hidden>
+<button id="importPlans" type="button">Meglévő edzések importálása</button>
+<input id="plansFile" type="file" accept=".json,application/json" hidden>
 <p id="shareStatus" class="status" role="status"></p>
 </div>
 </main>
@@ -832,6 +834,46 @@ function readSharedWorkout(payload) {
   }
   return workout;
 }
+
+$("importPlans").onclick = () => { if (canView()) $("plansFile").click(); };
+$("plansFile").onchange = async () => {
+  const input = $("plansFile");
+  const file = input.files[0];
+  const recipient = session;
+  input.value = "";
+  if (!file || !canView()) return;
+  $("shareStatus").textContent = "";
+  try {
+    if (file.size > 8 * 1024 * 1024) throw new Error("size");
+    const items = JSON.parse(await file.text());
+    if (session !== recipient) return;
+    if (!Array.isArray(items) || !items.length) throw new Error("format");
+    const imported = new Map();
+    for (const item of items) {
+      const workout = readSharedWorkout({format:"masters-workout-v1", workout:item});
+      if (!workout) throw new Error("format");
+      const key = planKey(workout.program, workout.date);
+      if (imported.has(key)) throw new Error("duplicate");
+      imported.set(key,workout);
+    }
+    const updated = {...data,published:{...data.published,...Object.fromEntries(imported)}};
+    try { localStorage.setItem(storageKey,JSON.stringify(updated)); }
+    catch {
+      $("shareStatus").textContent = "Az edzések mentése nem sikerült. A böngésző tárhelye megtelt vagy nem érhető el.";
+      return;
+    }
+    data = updated;
+    const latest = [...imported.values()].sort((a,b) => b.date.localeCompare(a.date))[0];
+    current = latest.program;
+    $("day").value = latest.date;
+    selectedDelivery = undefined;
+    $("shareStatus").textContent = imported.size + " edzés importálva.";
+    render();
+  } catch {
+    if (session === recipient) $("shareStatus").textContent = "A fájl nem olvasható. Válaszd a tervszerkesztőből letöltött edzestervek.json fájlt.";
+  }
+};
+
 
 $("receivePlan").onclick = () => { if (canView()) $("sharedFile").click(); };
 $("sharedFile").onchange = async () => {

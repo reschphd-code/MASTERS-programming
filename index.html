@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="hu">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MASTERS PROGRAMMING</title>
+<style>
+:root{color-scheme:dark;--bg:#111113;--panel:#1b1b1e;--line:#343437;--text:#f7f5f2;--muted:#b3afb0;--accent:#ff7c37;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0d;color:var(--text);padding:24px 12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{width:min(100%,480px);margin:auto;min-height:min(820px,calc(100dvh - 48px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:28px;overflow:clip;box-shadow:0 12px 64px #000a}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px}
+.brand{font-size:23px;font-weight:950;line-height:1;font-style:italic;letter-spacing:-.05em}
+.brand small{display:block;color:var(--accent);font-size:10px;font-style:normal;letter-spacing:.24em;margin-top:6px}
+button,.date input,select,input[type=text],textarea{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:10px 12px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main{flex:1;padding:0 20px 20px}
+.hero{background:linear-gradient(120deg,#ff9b54,#ff6a21);color:#161211;padding:28px 20px;border-radius:20px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(130deg,transparent 0 17px,#35170712 18px 19px,transparent 20px 29px);mask-image:linear-gradient(90deg,transparent 40%,black)}
+.hero h1{position:relative;font-size:clamp(29px,7vw,41px);line-height:1;margin:0;font-weight:950;font-style:italic;letter-spacing:-.055em}
+.hero p{position:relative;margin:10px 0 0;font-weight:650}
+.date{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0;color:var(--muted)}
+details,.empty{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:9px 0;padding:13px 15px}
+summary{cursor:pointer;font-weight:750;color:var(--text)}
+summary::marker{color:var(--accent)}
+details p,.empty{white-space:pre-wrap;color:var(--muted);line-height:1.55}
+details p{margin:10px 0 2px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;background:var(--panel);border-top:1px solid var(--line)}
+nav button{font-size:12px;line-height:1.3;min-height:53px;padding:6px 3px;border-color:transparent}
+nav button[aria-pressed=true]{color:var(--accent);background:#34221b;border-color:#5d3523}
+nav span{display:block;font-size:16px;margin-bottom:3px}
+dialog{width:min(calc(100% - 24px),480px);max-height:calc(100dvh - 24px);background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:21px;padding:18px}
+dialog::backdrop{background:#000b}
+form{display:grid;gap:12px}
+form h2{margin:0;font-size:21px}
+form label{display:grid;gap:4px;font-size:14px}
+form .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+form .row label{flex:1;min-width:120px}
+textarea{width:100%;min-height:63px;resize:vertical}
+fieldset{border:1px solid var(--line);border-radius:12px}
+fieldset label{display:inline-flex;flex-direction:row;align-items:center;margin:5px 8px 5px 0}
+input[type=checkbox]{accent-color:var(--accent)}
+.primary{background:var(--accent);color:#181210;font-weight:800;border-color:transparent}
+.status{color:var(--muted);margin:0;min-height:1.3em;font-size:13px}
+@media(max-width:500px){body{padding:0}.app{min-height:100dvh;border:0;border-radius:0}}
+.coach-credit{margin-top:16px;padding:12px 14px;display:flex;align-items:center;gap:11px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.coach-credit+.coach-credit{margin-top:0}
+.coach-credit small{display:block;color:var(--muted);margin-bottom:2px}
+.coach-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;background:#3a261c;color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:800}
+.coach-photo{margin-top:8px;align-items:center}
+.coach-photo input{max-width:100%;margin-bottom:8px}
+.coach-photo-preview[hidden]{display:none}
+[hidden]{display:none!important}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end} #gate button,#roles button{margin-top:8px} #faccount input{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.rating{border:1px solid var(--line);border-radius:14px;margin:17px 0 0;padding:12px}
+.rating legend{font-weight:750;padding:0 6px}
+.rating-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.rating-options button{font-size:clamp(17px,5vw,25px);padding:8px 0;min-height:44px}
+.rating-options button[aria-pressed=true]{border-color:var(--accent);background:#34221b}
+.rating-levels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px;margin:6px 0 0}
+.rating-status{margin:8px 0 0}
+#ratingHistory{display:grid;gap:6px;margin-bottom:12px}
+#ratingHistory button{text-align:left}
+#sharing{margin-top:15px}
+#inbox{display:grid;gap:6px;margin:8px 0}
+#shareStatus:not(:empty){margin-top:7px}
+@media(min-width:850px){
+.app{width:min(100%,1080px);display:grid;grid-template-columns:215px minmax(0,1fr);grid-template-rows:auto 1fr}
+header{grid-column:1/-1;border-bottom:1px solid var(--line)}
+main{grid-column:2;grid-row:2;padding:22px}
+nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);padding:16px 10px}
+nav button{text-align:left;padding:8px 10px;font-size:14px}
+nav span{display:inline-block;width:25px;margin:0 6px 0 0;text-align:center}
+}
+.training-calendar{margin:17px 0;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.calendar-bar{display:grid;grid-template-columns:38px minmax(0,1fr) 38px auto;align-items:center;gap:4px;margin-bottom:10px}
+.calendar-bar button{min-height:40px;padding:4px 6px}
+#calendarPeriod{text-align:center;font-size:clamp(11px,3vw,15px)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calendar-weekdays{color:var(--muted);font-size:11px;margin-bottom:4px}
+.calendar-day{min-height:48px;display:grid;place-items:center;align-content:center;gap:2px;min-width:0;padding:3px 0;font-size:clamp(10px,2.7vw,14px)}
+.calendar-day[aria-pressed=true]{border-color:var(--accent);background:#34221b}
+.calendar-day[aria-current=date] .calendar-number{color:var(--accent);font-weight:850}
+.calendar-emoji{min-height:1.15em;font-size:15px;line-height:1.15}
+
+.app{width:min(100%,1360px);display:grid;grid-template-columns:198px minmax(0,1fr);grid-template-rows:auto 1fr;overflow:visible}
+header{grid-column:1/-1;border-bottom:1px solid var(--line)}
+main{grid-column:2;grid-row:2;min-width:0;padding:20px}
+nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);padding:16px 10px;border-bottom-left-radius:28px}
+nav button{text-align:left;padding:8px 10px;font-size:14px}
+nav span{display:inline-block;width:25px;margin:0 6px 0 0;text-align:center}
+.hero{padding:18px 20px}
+.hero h1{font-size:clamp(22px,4vw,36px)}
+.training-calendar{background:transparent;padding:0;border:0}
+.calendar-bar{grid-template-columns:40px minmax(0,1fr) 40px}
+#calendarPeriod{font-size:clamp(15px,3vw,20px)}
+.calendar-grid{gap:7px}
+.month-cell{position:relative;min-width:0}
+.calendar-day,.month-blank{width:100%;aspect-ratio:1;min-height:0}
+.month-blank{background:#19191b;border-radius:10px}
+.calendar-day{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:8px;text-align:left;border-radius:10px}
+.calendar-number{font-weight:750}
+.month-workout-title{font-size:clamp(11px,1.25vw,15px);font-weight:750;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.calendar-emoji{margin-top:auto}
+.day-preview{display:none;position:absolute;z-index:4;top:calc(100% - 3px);left:0;width:min(335px,55vw);max-height:min(350px,60vh);overflow:auto;text-align:left;padding:15px;background:#252326;border:1px solid var(--accent);border-radius:13px;box-shadow:0 14px 35px #000b}
+.month-cell[data-column="4"] .day-preview,.month-cell[data-column="5"] .day-preview,.month-cell[data-column="6"] .day-preview{left:auto;right:0}
+.day-preview h3{margin:5px 0 12px}
+.day-preview p{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 10px;color:var(--muted)}
+.preview-date{color:var(--accent);font-size:12px}
+@media(any-hover:hover){.month-cell:hover{z-index:5}.month-cell:hover .calendar-day{border-color:var(--accent);transform:scale(1.035)}.month-cell:hover .day-preview{display:block}}
+.month-cell:has(.calendar-day:focus-visible){z-index:5}
+.calendar-day:focus-visible + .day-preview{display:block}
+@media(max-width:750px){
+.app{grid-template-columns:105px minmax(0,1fr)}
+main{padding:12px}
+nav{padding:10px 4px}
+nav button{font-size:11px;padding:6px 4px}
+nav span{display:block;margin-bottom:3px}
+.calendar-grid{gap:3px}
+.calendar-day{padding:4px 2px;min-height:55px;gap:1px}
+.month-workout-title{font-size:9px;-webkit-line-clamp:2}
+.calendar-emoji{font-size:12px}
+.day-preview{width:min(250px,52vw)}
+}
+
+#workout{scroll-margin-top:12px}
+#viewDay{justify-self:start}
+@media(max-width:750px){
+  body{padding:0}
+  .app{width:100%;min-height:100dvh;border:0;border-radius:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+  header{grid-column:1;grid-row:1;padding:12px;gap:8px}
+  .header-actions button,.actions button{padding:7px 8px;font-size:12px}
+  .brand{font-size:19px}
+  .brand small{font-size:8px}
+  nav{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;border-bottom:1px solid var(--line);border-radius:0;padding:5px 8px}
+  nav button{text-align:center;min-height:48px;overflow-wrap:anywhere}
+  main{grid-column:1;grid-row:3;padding:10px}
+  .hero{padding:14px}
+  .training-calendar{margin:12px 0}
+  .calendar-weekdays{font-size:10px}
+  .calendar-day{min-height:65px;aspect-ratio:auto;padding:4px 3px}
+  .month-workout-title{font-size:10px}
+  dialog{max-width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:12px;overflow:auto}
+  form input,form select,form textarea{font-size:16px;max-width:100%;min-width:0}
+  form fieldset{min-width:0}
+}
+@media(hover:none){.month-cell .day-preview{display:none!important}}
+
+</style>
+<body>
+<div class="app">
+<header><div class="brand">MASTERS<small>PROGRAMMING</small></div><div class="actions"><button id="open" type="button" hidden>Tervszerkesztő</button><button id="account" type="button">Fiók</button></div></header>
+<main>
+<section class="hero"><h1 id="programName"></h1><p id="subtitle" hidden></p></section>
+<section class="training-calendar" id="dayLabel" aria-label="Edzésnaptár" hidden>
+<input id="day" type="date" hidden>
+<div class="calendar-bar">
+<button id="calendarPrev" type="button">‹</button>
+<strong id="calendarPeriod" aria-live="polite"></strong>
+<button id="calendarNext" type="button">›</button>
+
+</div>
+<div class="calendar-grid calendar-weekdays" aria-hidden="true"><span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span></div>
+<div class="calendar-grid" id="calendarDays"></div>
+</section>
+<div class="empty" id="gate" hidden><div id="gateText"></div><button id="gateAction" class="primary" type="button"></button></div><div id="workout"></div>
+<div id="sharing" hidden>
+<details id="inboxPanel"><summary>Beérkezett edzéstervek <span id="inboxCount"></span></summary><div id="inbox"></div></details>
+<button id="receivePlan" type="button">Kapott edzésterv megnyitása</button>
+<input id="sharedFile" type="file" accept=".json,application/json" hidden>
+<p id="shareStatus" class="status" role="status"></p>
+</div>
+</main>
+<nav id="tabs" aria-label="Edzésprogramok"></nav>
+</div>
+<dialog id="accountDialog" aria-labelledby="accountTitle">
+<h2 id="accountTitle">Fiók</h2>
+<form id="faccount">
+<label>E-mail-cím <input type="email" id="email" required autocomplete="email"></label>
+<button class="primary" type="submit">Belépés e-mail-címmel</button>
+</form>
+<form id="codeForm" hidden>
+<label>Egyszeri belépési kód <input id="loginCode" type="text" required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code"></label>
+<button type="submit">Belépés</button>
+</form>
+<p id="profile"></p>
+<details id="historyPanel" hidden><summary>Saját edzésértékeléseim</summary><div id="ratingHistory"></div></details>
+<button id="logout" type="button" hidden>Kijelentkezés</button>
+<p id="accountStatus" class="status" role="status"></p>
+<button id="closeAccount" type="button" style="margin-top:12px">Bezárás</button>
+</dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+<form id="planForm">
+<div class="row"><h2 id="editorTitle">Tervszerkesztő</h2><button id="close" type="button">Bezárás</button></div>
+<button id="viewDay" type="button">Edzés megtekintése és értékelése</button>
+<div class="row"><label>Program<select id="editProgram"></select></label><label>Edzésnap<input id="editDate" type="date" required></label></div>
+<label>Edzés címe<input id="editTitle" type="text"></label>
+<div id="fields"></div>
+<fieldset>
+<legend>Edző</legend>
+<label>Az edzéstervet író vagy frissítő edző neve<input id="coachName" type="text" maxlength="80"></label>
+<div class="row coach-photo">
+<img id="photoPreview" class="coach-avatar coach-photo-preview" alt="Az edző fotójának előnézete" hidden>
+<label>Edző fotója<input id="coachFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label>
+<button id="removePhoto" type="button" disabled>Kép eltávolítása</button>
+</div>
+</fieldset>
+<div class="row"><button id="draft" type="button">Piszkozat mentése</button><button class="primary" type="submit">Közzététel</button></div>
+
+<label>Címzett e-mail-címe <input id="recipient" type="email" autocomplete="off"></label>
+<button id="sendPlan" type="button">Edzésterv küldése az appba</button>
+<button id="sharePlan" type="button">Az edzés megosztása fájlként</button>
+<button id="export" type="button">Közzétett edzések letöltése JSON-ként</button>
+<p class="status" id="status" role="status"></p>
+</form>
+</dialog>
+<script>
+"use strict";
+const programs = {
+  crossFit: {name:"Masters CrossFit", icon:"⚡"},
+  mastersOpen: {name:"Masters OPEN", icon:"★"},
+  hyrox: {name:"HYROX", icon:"↗"},
+  bodybuilding: {name:"BodyBuilding", icon:"◆"}
+};
+const blocks = {warmUp:"Warm-up",strength:"Strength",metcon:"Metcon",accessory:"Accessory"};
+const $ = id => document.getElementById(id);
+const now = new Date();
+const today = [now.getFullYear(), now.getMonth()+1, now.getDate()].map(part => String(part).padStart(2,"0")).join("-");
+const storageKey = "masters-programming-preview-v1";
+const planKey = (program, date) => program + "/" + date;
+const seed = {
+  access: ["crossFit"], drafts: {}, published: {
+    [planKey("crossFit", today)]: {program:"crossFit",date:today,title:"Erő és állóképesség",warmUp:"5 perc könnyű evezés\n2 kör: 10 air squat, 8 kitörés oldalanként",strength:"Front squat · 5 × 5\n2 perc pihenő a sorozatok között",metcon:"12 perc AMRAP\n200 m evezés, 10 wall ball, 8 burpee",accessory:"3 kör: 12 band pull-apart, 30 mp plank"},
+    [planKey("hyrox", today)]: {program:"hyrox",date:today,title:"Futás és állomások",warmUp:"8 perc könnyű futás",metcon:"3 kör: 500 m futás, 250 m evezés"},
+    [planKey("bodybuilding", today)]: {program:"bodybuilding",date:today,title:"Felsőtest",warmUp:"5 perc könnyű átmozgatás",strength:"Fekvenyomás 4 × 8\nEvezés 4 × 10",accessory:"Oldalemelés 3 × 12"}
+  }
+};
+let data = seed;
+let canPersist = true;
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved && Array.isArray(saved.access) && saved.drafts && saved.published) data = saved;
+  localStorage.setItem(storageKey, JSON.stringify(data));
+} catch { canPersist = false; }
+const accountKey = "masters-demo-accounts";
+let accounts = [];
+let session = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(accountKey));
+  if (Array.isArray(saved)) accounts = saved;
+  const account = accounts.find(item => item.email === sessionStorage.getItem(accountKey));
+  if (account) session = {account};
+} catch { /* The demo can run in memory. */ }
+
+function saveAccountState() {
+  try {
+    localStorage.setItem(accountKey, JSON.stringify(accounts));
+    if (session?.account) sessionStorage.setItem(accountKey, session.account.email);
+    else sessionStorage.removeItem(accountKey);
+    return true;
+  } catch { return false; }
+}
+
+const connected = false;
+const canView = () => Boolean(session?.account);
+let pendingEmail = "";
+let inbox = [];
+let selectedDelivery;
+
+const effortLevels = [
+  ["😌", "Nagyon könnyű"], ["🙂", "Könnyű"], ["😐", "Közepes"],
+  ["😮‍💨", "Nehéz"], ["🥵", "Nagyon nehéz"]
+];
+let current = "crossFit";
+let coachPhoto = "";
+let photoRevision = 0;
+let loadingPhoto = false;
+$("day").value = today;
+
+function add(parent, tag, content) {
+  const child = document.createElement(tag);
+  if (content !== undefined) child.textContent = content;
+  parent.append(child);
+  return child;
+}
+
+function render() {
+  const enabled = canView();
+  $("open").hidden = !canView();
+  $("account").textContent = session ? "Fiókom" : "Fiók";
+  $("gate").hidden = enabled;
+  $("gateText").textContent = "Az edzések megnyitásához lépj be az e-mail-címeddel.";
+  $("gateAction").textContent = "Belépés";
+  const day = $("day").value;
+  const key = planKey(current, day);
+  const shared = enabled && (session.account ? session.account.shared : data.shared)?.[key];
+  const delivery = enabled && selectedDelivery?.workout;
+  const received = delivery && planKey(delivery.program, delivery.date) === key ? delivery : null;
+  const workout = enabled && (received || shared || data.published[key] || inbox.find(item => planKey(item.workout.program,item.workout.date) === key)?.workout);
+  $("sharing").hidden = !enabled;
+  $("programName").textContent = programs[current].name;
+  $("subtitle").hidden = !workout;
+  $("subtitle").textContent = workout ? workout.title : "";
+  $("dayLabel").hidden = !enabled;
+  if (enabled) renderCalendar();
+  $("tabs").replaceChildren();
+  for (const [id, program] of Object.entries(programs)) {
+    const button = add($("tabs"), "button");
+    button.setAttribute("aria-pressed", String(current === id));
+    button.setAttribute("aria-label", program.name);
+    add(button, "span", program.icon).setAttribute("aria-hidden", "true");
+    button.append(program.name);
+    button.onclick = () => { current = id; render(); $("tabs").children[Object.keys(programs).indexOf(id)].focus(); };
+  }
+  $("workout").replaceChildren();
+  if (!enabled) return;
+  if (!workout) {
+    add($("workout"), "p", "Nincs közzétett edzés erre a napra.").className = "empty";
+    return;
+  }
+  if (received || shared) add($("workout"), "p", received ? "Küldte: " + selectedDelivery.sender : "Kapott edzésterv").className = "status";
+  for (const [id, name] of Object.entries(blocks)) {
+    if (!workout[id]) continue;
+    const tile = add($("workout"), "details");
+    add(tile, "summary", name);
+    add(tile, "p", workout[id]);
+  }
+  const author = workout.author;
+  const updater = workout.updatedBy;
+  if (author?.name && author.name !== updater?.name) renderCredit("Írta", author);
+  if (updater?.name) renderCredit(author ? "Frissítette" : "Írta", updater);
+  if (session?.account) renderRating(current, day);
+}
+
+const monthName = new Intl.DateTimeFormat("hu-HU", {year:"numeric",month:"long",timeZone:"UTC"});
+const fullDay = new Intl.DateTimeFormat("hu-HU", {dateStyle:"full",timeZone:"UTC"});
+
+
+function dateKey(date) { return date.toISOString().slice(0,10); }
+function shiftDay(date, count) {
+  const shifted = new Date(date);
+  shifted.setUTCDate(shifted.getUTCDate() + count);
+  return shifted;
+}
+function monthStart(date) {
+  const first = new Date(date);
+  first.setUTCDate(1);
+  return first;
+}
+function shiftMonth(date, count) {
+  const first = monthStart(date);
+  first.setUTCMonth(first.getUTCMonth() + count);
+  const next = new Date(first);
+  next.setUTCMonth(next.getUTCMonth() + 1, 0);
+  first.setUTCDate(Math.min(date.getUTCDate(), next.getUTCDate()));
+  return first;
+}
+
+function calendarWorkout(program, date) {
+  const key = planKey(program,date);
+  return session?.account?.shared?.[key] || data.published[key] ||
+    inbox.find(item => planKey(item.workout.program,item.workout.date) === key)?.workout;
+}
+
+function renderCalendar() {
+  const selected = $("day").value || today;
+  const date = new Date(selected + "T00:00:00Z");
+  const first = monthStart(date);
+  const last = shiftDay(monthStart(shiftMonth(date,1)), -1);
+  const grid = $("calendarDays");
+  grid.replaceChildren();
+  $("calendarPeriod").textContent = monthName.format(first);
+  $("calendarPrev").setAttribute("aria-label", "Előző hónap");
+  $("calendarNext").setAttribute("aria-label", "Következő hónap");
+  const offset = (first.getUTCDay()+6)%7;
+  for (let i=0; i<offset; i++) add(grid, "span").className = "month-blank";
+  for (let day=first; day<=last; day=shiftDay(day,1)) {
+    const key = dateKey(day);
+    const workout = calendarWorkout(current,key);
+    const level = effortLevels[(session?.account?.ratings?.[planKey(current,key)] || 0)-1];
+    const cell = add(grid,"div");
+    cell.className = "month-cell";
+    cell.dataset.column = String((day.getUTCDay()+6)%7);
+    const button = add(cell,"button");
+    button.type = "button";
+    button.className = "calendar-day";
+    button.setAttribute("aria-pressed", String(key === selected));
+    if (key === today) button.setAttribute("aria-current","date");
+    button.setAttribute("aria-label", [fullDay.format(day),workout?.title,level?.[1]].filter(Boolean).join(" · "));
+    add(button,"span",String(day.getUTCDate())).className = "calendar-number";
+    add(button,"span",workout?.title || "").className = "month-workout-title";
+    const icon = add(button,"span",level?.[0] || "");
+    icon.className = "calendar-emoji";
+    icon.setAttribute("aria-hidden","true");
+    if (workout) {
+      const preview = add(cell,"aside");
+      preview.className = "day-preview";
+      preview.id = "preview-" + key;
+      button.setAttribute("aria-describedby", preview.id);
+      add(preview,"div",fullDay.format(day)).className = "preview-date";
+      add(preview,"h3",workout.title);
+      for (const [id,label] of Object.entries(blocks)) {
+        if (!workout[id]) continue;
+        add(preview,"strong",label);
+        add(preview,"p",workout[id]);
+      }
+    }
+    button.onclick = () => {
+      selectedDelivery = undefined;
+      $("day").value = key;
+      render();
+      grid.querySelector('.calendar-day[aria-pressed="true"]')?.focus();
+      openWorkoutEditor();
+    };
+  }
+}
+
+function moveCalendar(count) {
+  if (!canView()) return;
+  const date = new Date(($("day").value || today) + "T00:00:00Z");
+  selectedDelivery = undefined;
+  $("day").value = dateKey(shiftMonth(date,count));
+  render();
+}
+$("calendarPrev").onclick = () => moveCalendar(-1);
+$("calendarNext").onclick = () => moveCalendar(1);
+
+function renderRating(program, date) {
+  const account = session.account;
+  const key = planKey(program, date);
+  const rating = add($("workout"), "fieldset");
+  rating.className = "rating";
+  add(rating, "legend", "Milyen nehéz volt az edzés?");
+  const options = add(rating, "div");
+  options.className = "rating-options";
+  const levels = add(rating, "div");
+  levels.className = "rating-levels";
+  add(levels, "span", "1 · Nagyon könnyű");
+  add(levels, "span", "5 · Nagyon nehéz");
+  const status = add(rating, "p");
+  status.className = "status rating-status";
+  status.setAttribute("role", "status");
+  const buttons = effortLevels.map(([emoji, label], index) => {
+    const button = add(options, "button", emoji);
+    button.type = "button";
+    button.title = (index + 1) + " · " + label;
+    button.setAttribute("aria-label", button.title);
+    button.onclick = () => {
+      if (session?.account !== account) return;
+      account.ratings ??= {};
+      account.ratings[key] = index + 1;
+      syncRating(saveAccountState() ? "" : " A mentés csak ezen a lapon marad meg.");
+      renderCalendar();
+    };
+    return button;
+  });
+  function syncRating(message = "") {
+    const value = account.ratings?.[key];
+    buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(value === index + 1)));
+    status.textContent = value ? "Saját értékelésed: " + value + "/5 · " + effortLevels[value - 1][1] + "." + message : "Az értékelés csak a saját nézetedben látható.";
+  }
+  syncRating();
+}
+
+function renderCredit(label, coach) {
+  const credit = add($("workout"), "div");
+  credit.className = "coach-credit";
+  if (coach.photo) {
+    const photo = add(credit, "img");
+    photo.className = "coach-avatar";
+    photo.src = coach.photo;
+    photo.alt = "";
+  } else {
+    const initials = coach.name.split(/\s+/).slice(0, 2).map(word => [...word][0]).join("");
+    const avatar = add(credit, "span", initials.toLocaleUpperCase("hu"));
+    avatar.className = "coach-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+  }
+  const caption = add(credit, "div");
+  add(caption, "small", label);
+  add(caption, "strong", coach.name);
+}
+
+function persist(message) {
+  if (canPersist) {
+    try { localStorage.setItem(storageKey, JSON.stringify(data)); }
+    catch { canPersist = false; }
+  }
+  $("status").textContent = message + (canPersist ? "" : " A böngésző tárhelye nem érhető el. Az adatok csak a megnyitott lapon maradnak.");
+  render();
+}
+
+for (const [id, program] of Object.entries(programs)) {
+  add($("editProgram"), "option", program.name).value = id;
+}
+for (const [id, name] of Object.entries(blocks)) {
+  const label = add($("fields"), "label", name);
+  add(label, "textarea").id = "edit-" + id;
+}
+function syncPhoto() {
+  const preview = $("photoPreview");
+  preview.hidden = !coachPhoto;
+  if (coachPhoto) preview.src = coachPhoto;
+  else preview.removeAttribute("src");
+  $("removePhoto").disabled = !coachPhoto && !loadingPhoto;
+}
+
+async function photoThumbnail(file) {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 144;
+    const square = Math.min(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#34221b";
+    context.fillRect(0, 0, 144, 144);
+    context.drawImage(bitmap, (bitmap.width-square)/2, (bitmap.height-square)/2, square, square, 0, 0, 144, 144);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  } finally { bitmap.close(); }
+}
+
+function loadPlan() {
+  const key = planKey($("editProgram").value, $("editDate").value);
+  const plan = data.drafts[key] || data.published[key] || {};
+  $("editorTitle").textContent = data.published[key] ? "Edzés szerkesztése" : "Edzés hozzáadása";
+  $("viewDay").hidden = !calendarWorkout($("editProgram").value, $("editDate").value);
+  $("editTitle").value = plan.title || "";
+  const editor = plan.coach || plan.updatedBy || plan.author;
+  $("coachName").value = editor?.name || "";
+  coachPhoto = editor?.photo || "";
+  photoRevision++;
+  loadingPhoto = false;
+  $("coachFile").value = "";
+  syncPhoto();
+  for (const id of Object.keys(blocks)) $("edit-" + id).value = plan[id] || "";
+  $("status").textContent = data.drafts[key] ? "Mentett piszkozat." : "";
+}
+function save(publish) {
+  if (!canView()) return;
+  const program = $("editProgram").value;
+  const date = $("editDate").value;
+  if (!$("editDate").reportValidity()) return;
+  if (loadingPhoto) {
+    $("status").textContent = "A fotó feldolgozása még tart.";
+    return;
+  }
+  const plan = {program,date,title:$("editTitle").value.trim()};
+  const filled = Object.keys(blocks).filter(id => $("edit-" + id).value.trim());
+  for (const id of filled) plan[id] = $("edit-" + id).value.trim();
+  if (publish && (!plan.title || !filled.length)) {
+    $("status").textContent = "Adj címet, és tölts ki legalább egy edzésblokkot.";
+    return;
+  }
+  const coachName = $("coachName").value.trim();
+  if (publish && coachPhoto && !coachName) {
+    $("status").textContent = "A fotó mellé add meg az edző nevét.";
+    return;
+  }
+  const coach = {name:coachName, photo:coachPhoto};
+  const key = planKey(program,date);
+  if (publish) {
+    const previous = data.published[key];
+    if (previous?.author || coachName) plan.author = previous?.author || coach;
+    if (previous?.author && coachName) plan.updatedBy = coach;
+    else if (previous?.updatedBy) plan.updatedBy = previous.updatedBy;
+    data.published[key] = plan;
+    delete data.drafts[key];
+    current = program;
+    $("day").value = date;
+  } else {
+    plan.coach = coach;
+    data.drafts[key] = plan;
+  }
+  if (publish) {
+    $("editorTitle").textContent = "Edzés szerkesztése";
+    $("viewDay").hidden = false;
+  }
+  persist(publish ? "Edzés közzétéve." : "Piszkozat mentve.");
+}
+function refreshAccount(message = "", persisted = true) {
+  $("faccount").hidden = Boolean(session);
+  $("logout").hidden = !session;
+  $("codeForm").hidden = !pendingEmail || Boolean(session);
+  renderRatingHistory();
+  $("profile").hidden = !session;
+  $("profile").textContent = session?.account.email || "";
+  $("accountStatus").textContent = message + (persisted ? "" : " A módosítás csak ezen a lapon marad meg.");
+  render();
+}
+
+function renderRatingHistory() {
+  const account = session?.account;
+  $("historyPanel").hidden = !account || !canView();
+  const list = $("ratingHistory");
+  list.replaceChildren();
+  if (!account || !canView()) return;
+  const entries = Object.entries(account.ratings || {}).sort(([first], [second]) =>
+    second.split("/")[1].localeCompare(first.split("/")[1]));
+  if (!entries.length) add(list, "p", "Még nincs elmentett értékelésed.");
+  for (const [key, rating] of entries) {
+    const [program, date] = key.split("/");
+    if (!programs[program] || !effortLevels[rating - 1]) continue;
+    const workout = data.published[key];
+    const label = [date, programs[program].name, workout?.title, rating + "/5 " + effortLevels[rating - 1][0]].filter(Boolean).join(" · ");
+    const button = add(list, "button", label);
+    button.type = "button";
+    button.onclick = () => {
+      current = program;
+      $("day").value = date;
+      $("accountDialog").close();
+      render();
+    };
+  }
+}
+
+
+function rememberLogin(email) {
+  let account = accounts.find(item => item.email === email);
+  if (!account) {
+    account = {email};
+    accounts.push(account);
+  }
+  session = {account};
+  pendingEmail = "";
+  refreshAccount("Sikeres belépés.", saveAccountState());
+}
+
+async function api(url, payload) {
+  const options = payload === undefined ? {} : {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+  };
+  const response = await fetch(url, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+function showAccount() {
+  pendingEmail = "";
+  $("loginCode").value = "";
+  refreshAccount();
+  $("accountDialog").showModal();
+}
+$("account").onclick = $("gateAction").onclick = showAccount;
+$("closeAccount").onclick = () => $("accountDialog").close();
+$("faccount").onsubmit = async event => {
+  event.preventDefault();
+  if (session) return;
+  const email = $("email").value.trim().toLowerCase();
+  if (!connected) { rememberLogin(email); return; }
+  try {
+    const {delivery} = await api("/api/code", {email});
+    pendingEmail = email;
+    refreshAccount(delivery === "email" ? "A belépési kódot elküldtük az e-mail-címedre." : "A helyi tesztkódot a kiszolgáló ablakában találod.");
+  } catch (error) { refreshAccount(error.message); }
+};
+$("codeForm").onsubmit = async event => {
+  event.preventDefault();
+  try {
+    const {email} = await api("/api/login", {email:pendingEmail, code:$("loginCode").value});
+    rememberLogin(email);
+    await refreshInbox();
+  } catch (error) { refreshAccount(error.message); }
+};
+$("logout").onclick = async () => {
+  try {
+    if (connected) await api("/api/logout", {});
+    session = null;
+    inbox = [];
+    selectedDelivery = undefined;
+    $("shareStatus").textContent = "";
+    renderInbox();
+    refreshAccount("Kijelentkeztél.", saveAccountState());
+  } catch (error) { refreshAccount(error.message); }
+};
+
+function renderInbox() {
+  $("inboxPanel").hidden = !connected;
+  $("inboxCount").textContent = inbox.length ? "(" + inbox.length + ")" : "";
+  const list = $("inbox");
+  list.replaceChildren();
+  if (!inbox.length) add(list, "p", "Még nincs beérkezett edzésterved.");
+  for (const delivery of inbox) {
+    const workout = delivery.workout;
+    const button = add(list, "button", workout.title + " · " + workout.date + " · " + delivery.sender);
+    button.type = "button";
+    button.onclick = () => {
+      selectedDelivery = delivery;
+      current = workout.program;
+      $("day").value = workout.date;
+      render();
+    };
+  }
+}
+
+async function refreshInbox() {
+  if (!connected || !session) return;
+  const active = session;
+  try {
+    const {items} = await api("/api/inbox");
+    if (session !== active) return;
+    if (JSON.stringify(items) === JSON.stringify(inbox)) return;
+    inbox = items;
+    renderInbox();
+    if (canView()) renderCalendar();
+  } catch { /* Retry on the next refresh. */ }
+}
+
+$("sendPlan").onclick = async () => {
+  if (!canView()) return;
+  if (!connected) {
+    $("status").textContent = "A közvetlen küldés a közös kiszolgálóval működik.";
+    return;
+  }
+  const recipient = $("recipient");
+  if (!recipient.value.trim() || !recipient.reportValidity()) {
+    $("status").textContent = "Add meg a címzett e-mail-címét.";
+    return;
+  }
+  const workout = data.published[planKey($("editProgram").value, $("editDate").value)];
+  if (!workout) {
+    $("status").textContent = "Küldés előtt tedd közzé az edzést.";
+    return;
+  }
+  const button = $("sendPlan");
+  button.disabled = true;
+  try {
+    await api("/api/send", {recipient:recipient.value.trim(), workout});
+    $("status").textContent = "Edzésterv elküldve.";
+  } catch (error) { $("status").textContent = error.message; }
+  finally { button.disabled = false; }
+};
+
+function openWorkoutEditor() {
+  if (!canView()) return;
+  $("editProgram").value = current;
+  $("editDate").value = $("day").value || today;
+  loadPlan();
+  $("editor").scrollTop = 0;
+  $("editor").showModal();
+}
+$("open").onclick = openWorkoutEditor;
+$("viewDay").onclick = () => {
+  current = $("editProgram").value;
+  $("day").value = $("editDate").value || today;
+  $("editor").close();
+  render();
+  $("workout").scrollIntoView({block:"start"});
+};
+$("close").onclick = () => $("editor").close();
+$("day").onchange = render;
+$("editProgram").onchange = loadPlan;
+$("editDate").onchange = loadPlan;
+$("draft").onclick = () => save(false);
+$("coachFile").onchange = async () => {
+  const file = $("coachFile").files[0];
+  if (!file) return;
+  const revision = ++photoRevision;
+  loadingPhoto = true;
+  syncPhoto();
+  try {
+    const thumbnail = await photoThumbnail(file);
+    if (revision !== photoRevision) return;
+    coachPhoto = thumbnail;
+    $("status").textContent = "Fotó kiválasztva.";
+  } catch {
+    if (revision === photoRevision) $("status").textContent = "A képet nem sikerült beolvasni. Válassz például JPG- vagy PNG-fájlt.";
+  } finally {
+    if (revision === photoRevision) {
+      loadingPhoto = false;
+      $("coachFile").value = "";
+      syncPhoto();
+    }
+  }
+};
+$("removePhoto").onclick = () => {
+  photoRevision++;
+  loadingPhoto = false;
+  coachPhoto = "";
+  $("coachFile").value = "";
+  syncPhoto();
+  $("status").textContent = "A fotó eltávolítva a szerkesztett változatból.";
+};
+$("planForm").onsubmit = event => { event.preventDefault(); save(true); };
+function downloadPlanFile(content, filename) {
+  const payload = JSON.stringify(content, null, 2);
+  const url = URL.createObjectURL(new Blob([payload], {type:"application/json"}));
+  const link = add(document.body, "a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("export").onclick = () => {
+  if (!canView()) return;
+  downloadPlanFile(Object.values(data.published), "edzestervek.json");
+  $("status").textContent = "Az export a közzétett edzéseket tartalmazza.";
+};
+$("sharePlan").onclick = () => {
+  if (!canView()) return;
+  const program = $("editProgram").value;
+  const date = $("editDate").value;
+  const workout = data.published[planKey(program, date)];
+  if (!workout) {
+    $("status").textContent = "A megosztáshoz először tedd közzé az edzést.";
+    return;
+  }
+  downloadPlanFile({format:"masters-workout-v1", workout}, program + "-" + date + ".masters.json");
+  $("status").textContent = "A letöltött fájlt csatolhatod e-mailhez vagy üzenethez. A fájl a közzétett edzést tartalmazza.";
+};
+
+function readSharedWorkout(payload) {
+  const item = payload?.workout;
+  if (payload?.format !== "masters-workout-v1" || !item ||
+      !Object.hasOwn(programs, item.program) || typeof item.date !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(item.date) || item.date.startsWith("0000") ||
+      typeof item.title !== "string" || !item.title.trim()) return null;
+
+  const day = new Date(item.date + "T00:00:00Z");
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== item.date) return null;
+  const workout = {program:item.program, date:item.date, title:item.title.trim()};
+  const filled = Object.keys(blocks).filter(key => typeof item[key] === "string" && item[key].trim());
+  if (!filled.length) return null;
+  for (const key of filled) workout[key] = item[key];
+  for (const key of ["author", "updatedBy"]) {
+    const coach = item[key];
+    if (typeof coach?.name !== "string" || !coach.name.trim()) continue;
+    const photo = typeof coach.photo === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(coach.photo) ? coach.photo : "";
+    workout[key] = {name:coach.name.trim(), photo};
+  }
+  return workout;
+}
+
+$("receivePlan").onclick = () => { if (canView()) $("sharedFile").click(); };
+$("sharedFile").onchange = async () => {
+  const file = $("sharedFile").files[0];
+  const recipient = session;
+  $("sharedFile").value = "";
+  if (!canView() || !file) return;
+  $("shareStatus").textContent = "";
+  try {
+    if (file.size > 2 * 1024 * 1024) throw new Error("File too large");
+    const workout = readSharedWorkout(JSON.parse(await file.text()));
+    if (session !== recipient) return;
+    if (!workout) throw new Error("Invalid workout");
+    const owner = session.account || data;
+    owner.shared ??= {};
+    owner.shared[planKey(workout.program, workout.date)] = workout;
+    let saved;
+    if (session.account) saved = saveAccountState();
+    else {
+      try { localStorage.setItem(storageKey, JSON.stringify(data)); saved = true; }
+      catch { saved = false; }
+    }
+    current = workout.program;
+    $("day").value = workout.date;
+    $("shareStatus").textContent = saved ? "A kapott edzésterv mentve." : "A terv megnyílt. A böngésző tárhelye nem érhető el.";
+    render();
+  } catch {
+    if (session === recipient) $("shareStatus").textContent = "A fájlt nem sikerült beolvasni. Válassz egy MASTERS megosztási fájlt.";
+  }
+};
+renderInbox();
+render();
+if (connected) {
+  api("/api/me").then(({email}) => {
+    if (email && !session) rememberLogin(email);
+    return refreshInbox();
+  }).catch(() => {});
+  setInterval(refreshInbox, 3000);
+}
+</script>
+</body>
+</html>

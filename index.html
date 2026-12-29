@@ -281,6 +281,8 @@ function saveAccountState() {
 
 const connected = false;
 let githubWorkouts = {};
+let githubDeleted = new Set();
+const publicOrLocalWorkout = key => githubWorkouts[key] || (githubDeleted.has(key) ? undefined : data.published[key]);
 const canView = () => Boolean(session?.account);
 let pendingEmail = "";
 let inbox = [];
@@ -319,7 +321,7 @@ function render() {
   const shared = enabled && (session.account ? session.account.shared : data.shared)?.[key];
   const delivery = enabled && selectedDelivery?.workout;
   const received = delivery && planKey(delivery.program, delivery.date) === key ? delivery : null;
-  const workout = enabled && (received || githubWorkouts[key] || shared || data.published[key] || inbox.find(item => planKey(item.workout.program,item.workout.date) === key)?.workout);
+  const workout = enabled && (received || (githubDeleted.has(key) ? undefined : shared) || publicOrLocalWorkout(key) || inbox.find(item => planKey(item.workout.program,item.workout.date) === key)?.workout);
   $("sharing").hidden = !enabled;
   $("programName").textContent = programs[current].name;
   $("subtitle").hidden = !workout;
@@ -381,7 +383,7 @@ function shiftMonth(date, count) {
 
 function calendarWorkout(program, date) {
   const key = planKey(program,date);
-  return githubWorkouts[key] || session?.account?.shared?.[key] || data.published[key] ||
+  return (githubDeleted.has(key) ? undefined : session?.account?.shared?.[key]) || publicOrLocalWorkout(key) ||
     inbox.find(item => planKey(item.workout.program,item.workout.date) === key)?.workout;
 }
 
@@ -624,7 +626,7 @@ function renderRatingHistory() {
   for (const [key, rating] of entries) {
     const [program, date] = key.split("/");
     if (!programs[program] || !effortLevels[rating - 1]) continue;
-    const workout = githubWorkouts[key] || data.published[key];
+    const workout = publicOrLocalWorkout(key);
     const label = [date, programs[program].name, workout?.title, rating + "/5 " + effortLevels[rating - 1][0]].filter(Boolean).join(" · ");
     const button = add(list, "button", label);
     button.type = "button";
@@ -956,7 +958,9 @@ async function refreshGitHubCalendar() {
     const url = "https://raw.githubusercontent.com/reschphd-code/MASTERS-programming/main/edzestervek.json";
     const response = await fetch(url + "?refresh=" + Math.floor(Date.now()/30000), {cache:"no-store"});
     if (!response.ok) return;
-    const entries = await response.json();
+    const payload = await response.json();
+    const entries = Array.isArray(payload) ? payload : payload?.workouts;
+    const deleted = Array.isArray(payload?.deleted) ? payload.deleted.filter(key => typeof key === "string") : [];
     if (!Array.isArray(entries)) return;
     const workouts = {};
     for (const entry of entries) {
@@ -964,8 +968,10 @@ async function refreshGitHubCalendar() {
       if (!workout) return;
       workouts[planKey(workout.program,workout.date)] = workout;
     }
-    if (JSON.stringify(workouts) === JSON.stringify(githubWorkouts)) return;
+    if (JSON.stringify(workouts) === JSON.stringify(githubWorkouts) &&
+        JSON.stringify(deleted) === JSON.stringify([...githubDeleted])) return;
     githubWorkouts = workouts;
+    githubDeleted = new Set(deleted);
     render();
   } catch { /* Keep the last available calendar until the next refresh. */ }
   finally { githubFetchPending = false; }

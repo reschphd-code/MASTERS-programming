@@ -1,0 +1,141 @@
+{
+  "workouts": [
+    {
+      "program": "crossFit",
+      "date": "2026-12-01",
+      "title": "Ph.D. defence",
+      "strength": "AMRAP 30'"
+    },
+    {
+      "program": "bodybuilding",
+      "date": "2026-12-02",
+      "title": "Felsőtest",
+      "warmUp": "5 perc könnyű átmozgatás",
+      "strength": "Fekvenyomás 4 × 8\nEvezés 4 × 10",
+      "accessory": "Oldalemelés 3 × 12"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-02",
+      "title": "Strength and Endurance",
+      "warmUp": "5 perc könnyű evezés\n2 kör: 10 air squat, 8 kitörés oldalanként",
+      "strength": "Front squat · 5 × 5\n2 perc pihenő a sorozatok között",
+      "metcon": "12 perc AMRAP\n200 m evezés, 10 wall ball, 8 burpee",
+      "accessory": "3 kör: 12 band pull-apart, 30 mp plank"
+    },
+    {
+      "program": "hyrox",
+      "date": "2026-12-02",
+      "title": "Futás és állomások",
+      "warmUp": "8 perc könnyű futás",
+      "metcon": "3 kör: 500 m futás, 250 m evezés"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-14",
+      "title": "2026.12.14 Hétfő - lábnap :3",
+      "warmUp": "WU:)",
+      "strength": "8-6-4 back sq. with 3\" pause on the first rep \n- 65-75-85 kg then 3x2 with 95kg \nwith 4 straight leg BJ. \nE2'MOM",
+      "metcon": "10m dDB front rack lugnes 2x15kg\n50 DU\n10 thruster\n50 DU\n10m dDB front rack lunges\n2' rest\n4x"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-15",
+      "title": "2026.12.15. Kedd - szaki szaki",
+      "warmUp": "Wu",
+      "strength": "2x 8 OHS with 35, 45 kg\n3x 4 OHS with 55 kg\nThen\n4 x 45 kg p. snatch + floating sq.snatch\n3 x 55kg p.snatch + floating sq.snatch\nE1:30MOM",
+      "metcon": "For Time:\n20 BMu * in every split perform 10m SB carry 70kg + 10 pushups\n2' rest\n20 HSPU * in every split perform 10m SB carry 70kg + 10 pushups"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-16",
+      "title": "deadlift",
+      "strength": "12-9-6-9-12 DL @85,95,105,95,85kg\nwith 24-18-12-18-24 GHD su\nE2'MOM",
+      "metcon": "Every 2:30 30\" RPE 9 bike erg max Then recovery cal \n6x"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-17",
+      "title": "RUN",
+      "metcon": "Fartlek"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-18",
+      "title": "Clean day",
+      "strength": "E1:30MOM \nclean pull\nhigh hang p.clean\nfront sq. \npush press\nsplit jerk\n3x 65kg\nThen:\nclean pull\nhigh hang p.clean\nfront sq.\nsplit jerk\n3x 75kg",
+      "metcon": "2sets of: \n3 c&j 45 kg\n6 BMu\n9 wall ball 9kg\n2' rest\n3x"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-19",
+      "title": "Cardio Zone 3-4",
+      "metcon": "200m run\n20 cal ski erg\n400m run\n20 cal bike erg\n200m run\n2'rest \n3x"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-20",
+      "title": "Másnap kiheverése",
+      "strength": "TC: 24h"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-21",
+      "title": "Snatch day",
+      "strength": "OHS \n3x 8-6-4 35-45-55kg\nThen\np. snatch\nfloating sq.snatch\n4x55kg \n3x1 p.snatch 60kg de csak 1x ment. Az OHStől már elfáradtam.",
+      "metcon": "10 DB snatch 22.5kg\n15 GHD su\n20/16cal row\n1:1 rest \n6x\nKb 2 perces köröket futottam 😂"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-22",
+      "title": "Leg day BABY",
+      "strength": "BACK SQ.\n10-8-6-4 65-75-85-95kg\n3x1 105kg\nwith 2 straight leg BJ 60cm",
+      "metcon": "12 C2B pull up\n24 m front rack lunges\n10 BMu\n60 DU\n1:1 rest\n3x"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-23",
+      "title": "Thresholdos cardio",
+      "metcon": "1000m run \n25 T2B\n800m run\n20 T2B\n600m run\n16 T2B\nFor time 😅",
+      "accessory": "12 DB bench press\n6 clapping push up \n3x"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-24",
+      "title": "12 days of christmas",
+      "metcon": "12 days of Christmas ?😬\n1. wall walk\n2. p.clean @heavy 85/65kg\n3. BMu / strict pull up \n4. burpee over the bar\n5. dDB thruster 22.5/15s\n6. BJ\n7. KB swing 30/24kg\n8. wall ball\n9. DL 85/65kg\n10. T2B\n11. front sq. 85/65kg\n1200m row"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-25",
+      "title": "Ill - dögrovás",
+      "strength": "amrap ágyban fekvés"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-26",
+      "title": "Ill - dögrovás",
+      "strength": "amrap ágyban fekvés"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-27",
+      "title": "ill - dögrovás 3. nap",
+      "strength": "amrap nap"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-28",
+      "title": "ill - dögrovás 4. nap",
+      "strength": "amrap nap"
+    },
+    {
+      "program": "crossFit",
+      "date": "2026-12-29",
+      "title": "Óvatosban",
+      "strength": "5 pause back sq. 3\" bottom pause\n3 paused pull up \nE2'MOM\n3x",
+      "metcon": "50 cal row\n50 C2B pull up\n50 BJO\n50 GHD su"
+    }
+  ],
+  "deleted": []
+}
